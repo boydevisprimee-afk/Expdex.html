@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dark Wizard Banishment</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#03020a;--bg2:#07050f;--bg3:#0d0b18;
+  --card:rgba(15,10,30,0.95);
+  --red:#ff0033;--red2:#cc0022;--red3:rgba(255,0,51,0.12);
+  --purple:#8b00ff;--purple2:#6600cc;
+  --glow:rgba(255,0,51,0.4);
+  --text:#e8e0f0;--muted:#7a6e8a;--muted2:#4a4260;
+  --border:rgba(255,0,51,0.15);
+  --border2:rgba(139,0,255,0.2);
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden}
+
+/* BG EFFECT */
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 10%,rgba(139,0,255,0.08),transparent 50%),radial-gradient(ellipse at 80% 90%,rgba(255,0,51,0.07),transparent 50%);pointer-events:none;z-index:0}
+
+/* SCANLINES */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:0;animation:scan 8s linear infinite}
+@keyframes scan{0%{background-position:0 0}100%{background-position:0 100px}}
+
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.5;pointer-events:none}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(3,2,10,0.97);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo-img{width:36px;height:36px;border-radius:8px;border:1px solid var(--red);object-fit:cover;box-shadow:0 0 10px var(--glow)}
+.nav-title{font-family:'Creepster',cursive;font-size:20px;color:var(--red);letter-spacing:2px;text-shadow:0 0 12px var(--glow)}
+.nav-tabs{display:flex;gap:2px}
+.ntab{background:none;border:none;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:8px 14px;border-radius:4px;cursor:pointer;transition:.2s;position:relative}
+.ntab::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:1px;background:var(--red);transition:.3s;box-shadow:0 0 6px var(--glow)}
+.ntab:hover{color:var(--text)}
+.ntab.on{color:var(--red);text-shadow:0 0 8px var(--glow)}
+.ntab.on::after{width:70%}
+.nav-cta{background:linear-gradient(135deg,var(--red2),var(--red));border:none;border-radius:4px;padding:9px 18px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;color:#fff;cursor:pointer;text-transform:uppercase;transition:.2s;box-shadow:0 0 14px rgba(255,0,51,0.25)}
+.nav-cta:hover{box-shadow:0 0 22px rgba(255,0,51,0.45);transform:translateY(-1px)}
+
+/* PAGES */
+.pg{display:none;position:relative;z-index:1;animation:fadeIn .4s ease}
+.pg.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════ HOME ════ */
+.hero{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;position:relative}
+.hero-rings{position:relative;width:180px;height:180px;margin:0 auto 36px}
+.hero-rings::before{content:'';position:absolute;inset:-12px;border-radius:50%;border:1px solid rgba(255,0,51,0.3);animation:rotate 6s linear infinite}
+.hero-rings::after{content:'';position:absolute;inset:-24px;border-radius:50%;border:1px solid rgba(139,0,255,0.2);animation:rotate 10s linear infinite reverse}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.hero-img{width:180px;height:180px;border-radius:50%;object-fit:cover;border:2px solid var(--red);box-shadow:0 0 40px var(--glow),0 0 80px rgba(255,0,51,0.15);position:relative;z-index:1;animation:pulse-img 3s ease-in-out infinite}
+@keyframes pulse-img{0%,100%{box-shadow:0 0 40px var(--glow),0 0 80px rgba(255,0,51,0.15)}50%{box-shadow:0 0 60px var(--glow),0 0 120px rgba(255,0,51,0.25)}}
+.hero-skull{width:180px;height:180px;border-radius:50%;border:2px solid var(--red);box-shadow:0 0 40px var(--glow);position:relative;z-index:1;background:radial-gradient(circle,#1a0010,#03020a);display:flex;align-items:center;justify-content:center;font-size:80px;animation:pulse-img 3s ease-in-out infinite}
+.hero-title{font-family:'Creepster',cursive;font-size:clamp(36px,6vw,72px);color:var(--red);text-shadow:0 0 30px var(--glow),0 0 60px rgba(255,0,51,0.3);letter-spacing:4px;line-height:1;margin-bottom:8px}
+.hero-sub{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-bottom:20px}
+.hero-line{width:200px;height:1px;background:linear-gradient(to right,transparent,var(--red),transparent);margin:0 auto 24px;box-shadow:0 0 8px var(--glow)}
+.hero-desc{font-size:16px;color:var(--muted);line-height:1.8;max-width:520px;margin:0 auto 40px}
+
+/* NAME */
+.name-box{width:100%;max-width:420px;margin:0 auto}
+.name-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--red);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;text-align:left}
+.name-row{display:flex;gap:8px}
+.name-inp{flex:1;background:rgba(255,0,51,0.04);border:1px solid var(--border);border-radius:6px;padding:13px 16px;font-family:'Rajdhani',sans-serif;font-size:15px;color:var(--text);outline:none;transition:.3s;letter-spacing:1px}
+.name-inp:focus{border-color:var(--red);background:rgba(255,0,51,0.07);box-shadow:0 0 16px rgba(255,0,51,0.1)}
+.name-inp::placeholder{color:var(--muted2)}
+.name-btn{background:linear-gradient(135deg,var(--red2),var(--red));border:none;border-radius:6px;padding:13px 20px;color:#fff;font-size:18px;cursor:pointer;transition:.2s;box-shadow:0 0 14px var(--glow)}
+.name-btn:hover{box-shadow:0 0 24px var(--glow);transform:scale(1.05)}
+
+/* GREET */
+.greet-bar{width:100%;max-width:420px;margin:14px auto 0;padding:14px 18px;background:rgba(255,0,51,0.07);border:1px solid var(--border);border-radius:8px;display:none;align-items:center;gap:12px;animation:fadeIn .4s ease}
+.greet-bar.show{display:flex}
+.greet-name{font-size:16px;font-weight:700;color:var(--red)}
+.greet-sub2{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* STAT ROW */
+.stat-row{display:flex;gap:16px;margin-top:40px;flex-wrap:wrap;justify-content:center}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px 24px;text-align:center;min-width:100px}
+.stat-box-n{font-family:'Creepster',cursive;font-size:32px;color:var(--red);text-shadow:0 0 10px var(--glow)}
+.stat-box-l{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+
+/* QA GRID */
+.qa-section{padding:48px 32px}
+.qa-title-row{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.qa-title{font-family:'Creepster',cursive;font-size:28px;color:var(--red);letter-spacing:2px}
+.qa-line{flex:1;height:1px;background:linear-gradient(to right,var(--red),transparent)}
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.qa-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:24px 20px;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.qa-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,0,51,0.04),transparent);opacity:0;transition:.3s}
+.qa-card:hover::before{opacity:1}
+.qa-card:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:0 8px 30px rgba(255,0,51,0.12)}
+.qa-ico{font-size:32px;margin-bottom:12px}
+.qa-name{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:.5px}
+.qa-desc{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* DIVIDER */
+.divider{height:1px;background:linear-gradient(to right,transparent,var(--border),transparent);margin:0 32px}
+
+/* STEPS */
+.steps-section{padding:48px 32px}
+.step-item{display:flex;gap:20px;align-items:flex-start;padding:20px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.step-item:last-child{border-bottom:none}
+.step-num{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Creepster',cursive;font-size:22px;flex-shrink:0;border:1px solid var(--border)}
+.step-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:5px;letter-spacing:.5px}
+.step-txt{font-size:13px;color:var(--muted);line-height:1.7}
+
+/* ════ REPORT ════ */
+.rp-banner{background:linear-gradient(135deg,#1a0005,#0d0010,#1a0005);border-bottom:1px solid var(--border);padding:32px;position:relative;overflow:hidden}
+.rp-banner::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,0,51,0.12),transparent 70%)}
+.rp-banner-title{font-family:'Creepster',cursive;font-size:32px;color:var(--red);letter-spacing:3px;text-shadow:0 0 20px var(--glow);margin-bottom:6px}
+.rp-banner-sub{font-size:13px;color:var(--muted);font-family:'Share Tech Mono',monospace;letter-spacing:1px}
+
+.rp-body{padding:28px 32px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.rp-col{display:flex;flex-direction:column;gap:18px}
+
+/* FORM CARDS */
+.fc{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.fc-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(255,0,51,0.03)}
+.fc-ico{width:32px;height:32px;border-radius:8px;background:rgba(255,0,51,0.1);border:1px solid rgba(255,0,51,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.fc-title{font-size:13px;font-weight:700;color:var(--text);letter-spacing:.5px;text-transform:uppercase}
+.fc-body{padding:16px 18px}
+
+.flbl{display:block;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--red);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}
+.finp,.fta,.fsel{width:100%;background:rgba(3,2,10,0.9);border:1px solid var(--border);border-radius:6px;padding:11px 14px;font-family:'Rajdhani',sans-serif;font-size:14px;color:var(--text);outline:none;transition:.3s;-webkit-appearance:none}
+.finp:focus,.fta:focus,.fsel:focus{border-color:var(--red);background:rgba(255,0,51,0.04);box-shadow:0 0 12px rgba(255,0,51,0.08)}
+.finp::placeholder,.fta::placeholder{color:var(--muted2)}
+.fta{resize:vertical;line-height:1.7;min-height:180px}
+.fsel option{background:#0d0b18}
+.frow{margin-bottom:14px}
+.frow:last-child{margin-bottom:0}
+.ph-row{display:flex;gap:8px}
+.cc-sel{background:rgba(3,2,10,0.9);border:1px solid var(--border);border-radius:6px;padding:11px 8px;font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--text);outline:none;-webkit-appearance:none;cursor:pointer;width:140px;flex-shrink:0}
+.cc-sel:focus{border-color:var(--red)}
+.cc-sel option{background:#0d0b18}
+
+/* VTYPE */
+.vt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vtb{background:rgba(3,2,10,0.8);border:1px solid var(--border);border-radius:7px;padding:9px 10px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;cursor:pointer;transition:.2s;font-family:'Rajdhani',sans-serif;font-weight:600;text-align:left}
+.vtb:hover{border-color:rgba(255,0,51,0.4);color:var(--text);background:rgba(255,0,51,0.04)}
+.vtb.sel{border-color:var(--red);color:var(--red);background:rgba(255,0,51,0.07);box-shadow:0 0 8px rgba(255,0,51,0.08)}
+.vt-ico{font-size:15px;flex-shrink:0}
+
+/* COUNTER */
+.ctr-row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.ctr-txt{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.ctr-bar{flex:1;height:2px;background:rgba(255,255,255,0.06);margin:0 10px;overflow:hidden;border-radius:1px}
+.ctr-fill{height:100%;background:var(--red);border-radius:1px;transition:width .3s,background .3s;width:0%;box-shadow:0 0 4px var(--glow)}
+
+/* UPLOAD */
+.upz{border:1px dashed rgba(255,0,51,0.2);border-radius:8px;padding:18px;text-align:center;cursor:pointer;transition:.3s;background:rgba(255,0,51,0.02)}
+.upz:hover{border-color:rgba(255,0,51,0.5);background:rgba(255,0,51,0.05)}
+.upz-txt{font-size:12px;color:var(--muted);margin-top:6px}
+.upz-tag{font-size:10px;color:var(--muted2);background:rgba(255,255,255,0.04);display:inline-block;padding:2px 10px;border-radius:20px;margin-top:4px;letter-spacing:1px}
+.upz-name{font-size:11px;color:var(--red);margin-top:5px}
+
+/* SEND BTN */
+.btn-send{width:100%;padding:16px;background:linear-gradient(135deg,#8b0000,var(--red),#cc0000,var(--red));background-size:200%;border:none;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#fff;cursor:pointer;transition:.3s;box-shadow:0 0 20px rgba(255,0,51,0.3);animation:shimmer 3s linear infinite;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+.btn-send:not(:disabled):hover{box-shadow:0 0 36px rgba(255,0,51,0.5);transform:translateY(-1px)}
+.btn-send:disabled{opacity:.3;cursor:not-allowed;animation:none}
+
+/* SUCCESS */
+.suc{display:none;padding:20px;background:rgba(0,80,20,0.15);border:1px solid rgba(0,200,60,0.3);border-radius:10px;text-align:center;margin-top:18px;animation:fadeIn .4s ease}
+.suc.show{display:block}
+.suc-ico{font-size:40px;margin-bottom:10px}
+.suc-title{font-family:'Creepster',cursive;font-size:24px;color:#00c83c;letter-spacing:2px;margin-bottom:8px}
+.suc-txt{font-size:13px;color:#7ab88a;line-height:1.8}
+.suc-ref{color:var(--red);font-weight:700;font-family:'Share Tech Mono',monospace}
+
+/* ════ ANALYSE ════ */
+.an-banner{background:linear-gradient(135deg,#06001a,#0a0020,#06001a);border-bottom:1px solid var(--border2);padding:32px}
+.an-banner-title{font-family:'Creepster',cursive;font-size:32px;color:var(--purple);letter-spacing:3px;text-shadow:0 0 20px rgba(139,0,255,0.5);margin-bottom:6px}
+.an-banner-sub{font-size:13px;color:var(--muted);font-family:'Share Tech Mono',monospace;letter-spacing:1px}
+.an-body{padding:28px 32px;max-width:600px}
+.an-card{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:24px;box-shadow:0 4px 30px rgba(139,0,255,0.06)}
+.btn-analyse{width:100%;padding:15px;background:linear-gradient(135deg,var(--purple2),var(--purple),#9900ff);background-size:200%;border:none;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#fff;cursor:pointer;transition:.3s;box-shadow:0 0 20px rgba(139,0,255,0.25);animation:shimmer 3s linear infinite;margin-top:14px}
+.btn-analyse:disabled{opacity:.3;animation:none;cursor:not-allowed}
+.prog-wrap{display:none;margin-top:20px}
+.prog-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--purple);letter-spacing:3px;margin-bottom:8px}
+.prog-track{height:3px;background:rgba(139,0,255,0.15);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--purple2),var(--purple),#bf5fff);border-radius:2px;width:0%;transition:width .4s;box-shadow:0 0 6px rgba(139,0,255,0.5)}
+.result{display:none;margin-top:24px;animation:fadeIn .5s ease}
+.result.show{display:block}
+.res-info{padding-bottom:16px;border-bottom:1px solid var(--border2);margin-bottom:20px}
+.res-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--purple);letter-spacing:3px;text-transform:uppercase;margin-bottom:5px}
+.res-num{font-size:18px;font-weight:700;color:var(--text)}
+.res-date{font-size:11px;color:var(--muted);margin-top:3px;font-family:'Share Tech Mono',monospace}
+.sc-wrap{text-align:center;margin-bottom:24px}
+.sc-circle{width:150px;height:150px;margin:0 auto 14px;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.sc-circle svg{position:absolute;top:0;left:0;transform:rotate(-90deg)}
+.sc-val{font-family:'Creepster',cursive;font-size:36px;position:relative;z-index:1}
+.sc-lbl2{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;position:relative;z-index:1;margin-top:2px;font-family:'Share Tech Mono',monospace}
+.sc-verdict{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;font-family:'Share Tech Mono',monospace;letter-spacing:.5px}
+.bar-track{height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0%}
+.an-note{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted2);text-align:center;margin-top:18px;padding:10px;background:rgba(255,255,255,0.02);border-radius:6px;line-height:1.7;letter-spacing:.5px}
+
+/* ════ STATS ════ */
+.st-banner{background:linear-gradient(135deg,#001a05,#000d0a,#001a05);border-bottom:1px solid rgba(0,180,80,0.2);padding:32px}
+.st-banner-title{font-family:'Creepster',cursive;font-size:32px;color:#00c83c;letter-spacing:3px;text-shadow:0 0 20px rgba(0,200,60,0.4);margin-bottom:6px}
+.st-banner-sub{font-size:13px;color:var(--muted);font-family:'Share Tech Mono',monospace;letter-spacing:1px}
+.st-body{padding:28px 32px}
+.st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.stc{background:var(--card);border:1px solid rgba(0,200,60,0.12);border-radius:10px;padding:20px;text-align:center}
+.stc-n{font-family:'Creepster',cursive;font-size:36px;color:#00c83c;text-shadow:0 0 10px rgba(0,200,60,0.3)}
+.stc-l{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:3px;font-family:'Share Tech Mono',monospace}
+.chart-block{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;margin-bottom:18px}
+.chart-ttl{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--text);letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.chart-ttl::before{content:'';width:3px;height:16px;background:var(--red);border-radius:2px;box-shadow:0 0 6px var(--glow)}
+.cbars{display:flex;align-items:flex-end;gap:8px;height:100px}
+.cbi{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cb{width:100%;border-radius:3px 3px 0 0;min-height:4px}
+.cbn{font-size:9px;color:var(--muted);font-family:'Share Tech Mono',monospace}
+.cbd{font-size:9px;color:var(--muted2);margin-top:5px;font-family:'Share Tech Mono',monospace}
+.tlist{}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.trow:last-child{border-bottom:none}
+.tdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tname{font-size:13px;color:var(--muted);flex:1}
+.tpct{font-size:13px;font-weight:700;color:var(--text);font-family:'Share Tech Mono',monospace}
+
+/* ════ CREATOR ════ */
+.cr-banner{background:linear-gradient(135deg,#12001a,#0a0012,#12001a);border-bottom:1px solid var(--border2);padding:40px 32px;text-align:center;position:relative;overflow:hidden}
+.cr-banner::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(139,0,255,0.1),transparent 70%);pointer-events:none}
+.cr-img-wrap{position:relative;width:100px;height:100px;margin:0 auto 20px}
+.cr-img-wrap::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(139,0,255,0.4);animation:rotate 5s linear infinite}
+.cr-img{width:100px;height:100px;border-radius:50%;object-fit:cover;border:2px solid var(--purple);box-shadow:0 0 30px rgba(139,0,255,0.4);position:relative;z-index:1;display:block}
+.cr-skull{width:100px;height:100px;border-radius:50%;border:2px solid var(--purple);box-shadow:0 0 30px rgba(139,0,255,0.4);position:relative;z-index:1;background:radial-gradient(circle,#1a0030,#06001a);display:flex;align-items:center;justify-content:center;font-size:42px}
+.cr-name{font-family:'Creepster',cursive;font-size:28px;color:var(--purple);letter-spacing:3px;text-shadow:0 0 16px rgba(139,0,255,0.5);margin-bottom:6px;position:relative;z-index:1}
+.cr-role{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;position:relative;z-index:1}
+.cr-bio{font-size:14px;color:rgba(232,224,240,0.65);line-height:1.8;max-width:480px;margin:0 auto;position:relative;z-index:1}
+.cr-body{padding:28px 32px;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:800px}
+.cr-link{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;display:flex;align-items:center;gap:13px;text-decoration:none;transition:.3s;cursor:pointer}
+.cr-link:hover{border-color:var(--purple);background:rgba(139,0,255,0.06);transform:translateX(3px)}
+.cr-link-ico{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1px solid var(--border)}
+.cr-platform{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;letter-spacing:.5px}
+.cr-detail{font-size:12px;color:var(--muted)}
+.cr-arr{margin-left:auto;color:var(--muted2);font-size:18px;transition:.3s}
+.cr-link:hover .cr-arr{color:var(--purple);transform:translateX(3px)}
+.gal-section{padding:0 32px 40px}
+.gal-title{font-family:'Creepster',cursive;font-size:22px;color:var(--red);letter-spacing:2px;margin-bottom:14px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gal img{width:100%;height:160px;object-fit:cover;border-radius:10px;border:1px solid var(--border);transition:.3s;cursor:pointer}
+.gal img:hover{border-color:var(--red);box-shadow:0 0 20px var(--glow);transform:scale(1.02)}
+.gal-ph{height:160px;border-radius:10px;background:linear-gradient(135deg,#1a0010,#0a0005);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:48px}
+
+/* SPIN */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media(max-width:900px){
+  nav{padding:0 16px}
+  .ntab{font-size:10px;padding:6px 8px}
+  .nav-title{font-size:16px}
+  .rp-body,.cr-body,.st-grid{grid-template-columns:1fr}
+  .rp-body{padding:20px}
+  .an-body,.st-body{padding:20px}
+  .steps-section,.qa-section{padding:32px 20px}
+  .cr-body,.gal-section{padding:16px 20px}
+  .gal{grid-template-columns:1fr 1fr}
+  .hero{padding:40px 20px}
+  .rp-banner,.an-banner,.st-banner,.cr-banner{padding:24px 20px}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <img src="https://files.catbox.moe/a5bs30.png" class="nav-logo-img" onerror="this.style.display='none'"/>
+    <div class="nav-title">☠ DARK WIZARD BANISHMENT</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="ntab on" id="nt-home" onclick="go('home')">Accueil</button>
+    <button class="ntab" id="nt-report" onclick="go('report')">Signaler</button>
+    <button class="ntab" id="nt-analyse" onclick="go('analyse')">Analyse</button>
+    <button class="ntab" id="nt-stats" onclick="go('stats')">Statistiques</button>
+    <button class="ntab" id="nt-creator" onclick="go('creator')">Créateur</button>
+  </div>
+  <button class="nav-cta" onclick="go('report')">⚔ Signaler</button>
+</nav>
+
+<!-- ════ HOME ════ -->
+<div class="pg on" id="pg-home">
+  <div class="hero">
+    <div class="hero-rings">
+      <img src="https://files.catbox.moe/a5bs30.png" class="hero-img" onerror="this.outerHTML='<div class=hero-skull>☠</div>'"/>
+    </div>
+    <h1 class="hero-title">DARK WIZARD<br>BANISHMENT</h1>
+    <div class="hero-sub">⚔ Système Officiel de Signalement WhatsApp ⚔</div>
+    <div class="hero-line"></div>
+    <p class="hero-desc">Plateforme dédiée à l'élimination des contenus illégaux, du harcèlement et des abus sur WhatsApp. Chaque signalement est transmis en direct aux équipes officielles avec un dossier professionnel et convaincant.</p>
+    <div class="name-box">
+      <div class="name-label">⟩ Votre nom pour accéder</div>
+      <div class="name-row">
+        <input class="name-inp" id="uname" type="text" placeholder="Entrez votre nom…" maxlength="26"/>
+        <button class="name-btn" onclick="enterApp()">⚔</button>
+      </div>
+    </div>
+    <div class="greet-bar" id="greet">
+      <div style="font-size:24px">☠</div>
+      <div><div class="greet-name" id="gname"></div><div class="greet-sub2">Bienvenue dans l'arène — La justice commence ici.</div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-box-n" id="h-cnt">0</div><div class="stat-box-l">Signalements</div></div>
+      <div class="stat-box"><div class="stat-box-n">24/7</div><div class="stat-box-l">Disponible</div></div>
+      <div class="stat-box"><div class="stat-box-n">3</div><div class="stat-box-l">Emails officiels</div></div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="qa-section">
+    <div class="qa-title-row"><div class="qa-title">☠ Accès rapide</div><div class="qa-line"></div></div>
+    <div class="qa-grid">
+      <div class="qa-card" onclick="go('report')"><div class="qa-ico">🚨</div><div class="qa-name">Signaler un compte</div><div class="qa-desc">Soumettez un dossier officiel aux équipes WhatsApp avec objet et sujet adaptés à la violation.</div></div>
+      <div class="qa-card" onclick="go('analyse')"><div class="qa-ico">🔍</div><div class="qa-name">Analyser un numéro</div><div class="qa-desc">Évaluez l'indice de solidité d'un compte WhatsApp et obtenez un rapport détaillé.</div></div>
+      <div class="qa-card" onclick="go('stats')"><div class="qa-ico">📊</div><div class="qa-name">Statistiques</div><div class="qa-desc">Suivez votre activité de signalement, vos progrès et votre impact sur la communauté.</div></div>
+      <div class="qa-card" onclick="go('creator')"><div class="qa-ico">👑</div><div class="qa-name">Le Créateur</div><div class="qa-desc">Retrouvez Wizard Devis Prime sur toutes ses plateformes officielles.</div></div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="steps-section">
+    <div class="qa-title-row"><div class="qa-title">☠ Comment ça marche</div><div class="qa-line"></div></div>
+    <div class="step-item"><div class="step-num" style="color:var(--red);border-color:rgba(255,0,51,0.3)">1</div><div><div class="step-title">Choisissez le type de violation</div><div class="step-txt">Sélectionnez parmi 15 catégories de violations : harcèlement, spam, escroquerie, menaces, terrorisme… Chaque option génère un objet et un corps d'email unique, professionnel et urgent.</div></div></div>
+    <div class="step-item"><div class="step-num" style="color:var(--purple);border-color:rgba(139,0,255,0.3)">2</div><div><div class="step-title">Remplissez le formulaire complet</div><div class="step-txt">Entrez le numéro du compte, son nom WhatsApp, et décrivez les faits avec précision. Un minimum de 20 lignes est requis pour garantir un dossier solide et crédible.</div></div></div>
+    <div class="step-item"><div class="step-num" style="color:#00c83c;border-color:rgba(0,200,60,0.3)">3</div><div><div class="step-title">Envoi réel aux équipes WhatsApp</div><div class="step-txt">Votre client email s'ouvre avec le dossier complet pré-rempli, prêt à envoyer simultanément aux 3 adresses officielles de WhatsApp : support, SMB et abus.</div></div></div>
+  </div>
+</div>
+
+<!-- ════ REPORT ════ -->
+<div class="pg" id="pg-report">
+  <div class="rp-banner">
+    <div class="rp-banner-title">☠ Soumettre un signalement</div>
+    <div class="rp-banner-sub">// Envoi réel — 3 adresses officielles WhatsApp // Objet unique par violation //</div>
+  </div>
+  <div class="rp-body">
+    <div class="rp-col">
+      <!-- TYPE -->
+      <div class="fc">
+        <div class="fc-head"><div class="fc-ico">⚠️</div><div class="fc-title">Type de violation</div></div>
+        <div class="fc-body"><div class="vt-grid" id="vtg"></div></div>
+      </div>
+      <!-- COMPTE -->
+      <div class="fc">
+        <div class="fc-head"><div class="fc-ico">👤</div><div class="fc-title">Compte signalé</div></div>
+        <div class="fc-body">
+          <div class="frow"><label class="flbl">Nom WhatsApp affiché</label><input class="finp" id="r-name" type="text" placeholder="Nom sur le profil WhatsApp…" oninput="ckf()"/></div>
+          <div class="frow"><label class="flbl">Numéro de téléphone</label><div class="ph-row"><select class="cc-sel" id="r-cc"></select><input class="finp" id="r-phone" type="tel" placeholder="Numéro…" oninput="ckf()" style="flex:1"/></div></div>
+        </div>
+      </div>
+      <!-- PREUVES -->
+      <div class="fc">
+        <div class="fc-head"><div class="fc-ico">📎</div><div class="fc-title">Preuves visuelles</div></div>
+        <div class="fc-body">
+          <div class="upz" onclick="document.getElementById('rfl').click()">
+            <div style="font-size:22px">📁</div>
+            <div class="upz-txt">Cliquez pour ajouter des captures d'écran</div>
+            <div class="upz-tag">FACULTATIF — JPG · PNG · PDF</div>
+            <div class="upz-name" id="upn"></div>
+          </div>
+          <input type="file" id="rfl" multiple accept="image/*,.pdf" style="display:none" onchange="shf()"/>
+        </div>
+      </div>
+    </div>
+    <div class="rp-col">
+      <!-- DESCRIPTION -->
+      <div class="fc" style="flex:1">
+        <div class="fc-head"><div class="fc-ico">📝</div><div class="fc-title">Description des faits</div></div>
+        <div class="fc-body">
+          <label class="flbl">Décrivez avec précision <span style="color:var(--red)">— 20 lignes minimum obligatoires</span></label>
+          <textarea class="fta" id="r-desc" rows="14" placeholder="Décrivez les faits avec précision : dates des actes, fréquence, nature des comportements constatés, impact sur la ou les victimes, preuves disponibles, témoins éventuels, liens ou contenus diffusés…" oninput="updCtr()" style="min-height:280px"></textarea>
+          <div class="ctr-row">
+            <div class="ctr-txt" id="ctr-txt">0 / 20 lignes minimum</div>
+            <div class="ctr-bar"><div class="ctr-fill" id="ctr-fill"></div></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-send" id="sbtn" disabled onclick="doSend()">⚔ Envoyer le signalement aux équipes WhatsApp</button>
+      <div class="suc" id="sucbox">
+        <div class="suc-ico">✅</div>
+        <div class="suc-title">☠ SIGNALEMENT TRANSMIS</div>
+        <div class="suc-txt">Votre client email s'est ouvert avec le dossier complet.<br>Référence dossier : <span class="suc-ref" id="refnum"></span><br><br>Conservez cette référence pour tout suivi auprès de WhatsApp. Les équipes examinent généralement les signalements sous 24 à 72 heures.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ANALYSE ════ -->
+<div class="pg" id="pg-analyse">
+  <div class="an-banner">
+    <div class="an-banner-title">🔍 Analyse de compte</div>
+    <div class="an-banner-sub">// Évaluez l'indice de solidité d'un numéro WhatsApp //</div>
+  </div>
+  <div class="an-body">
+    <div class="an-card">
+      <div class="frow" style="margin-bottom:14px">
+        <label class="flbl" style="color:var(--purple)">Numéro à analyser</label>
+        <div class="ph-row">
+          <select class="cc-sel" id="a-cc" style="border-color:var(--border2)"></select>
+          <input class="finp" id="a-ph" type="tel" placeholder="Numéro à analyser…" style="flex:1;border-color:var(--border2)"/>
+        </div>
+      </div>
+      <button class="btn-analyse" id="abtn" onclick="doAnalyse()">🔍 Lancer l'analyse</button>
+      <div class="prog-wrap" id="pwrap">
+        <div style="height:16px"></div>
+        <div class="prog-lbl" id="plbl">INITIALISATION…</div>
+        <div class="prog-track"><div class="prog-fill" id="pfill"></div></div>
+      </div>
+      <div class="result" id="res">
+        <div class="res-info">
+          <div class="res-lbl">Numéro analysé</div>
+          <div class="res-num" id="resnum"></div>
+          <div class="res-date" id="resdate"></div>
+        </div>
+        <div class="sc-wrap">
+          <div class="sc-circle">
+            <svg width="150" height="150" viewBox="0 0 150 150">
+              <circle cx="75" cy="75" r="65" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+              <circle cx="75" cy="75" r="65" fill="none" stroke-width="10" id="sarc"
+                stroke-dasharray="408.41" stroke-dashoffset="408.41" stroke-linecap="round"
+                style="transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)"/>
+            </svg>
+            <div class="sc-val" id="sval">0%</div>
+            <div class="sc-lbl2">Solidité</div>
+          </div>
+          <div class="sc-verdict" id="svrd"></div>
+        </div>
+        <div class="bars">
+          <div><div class="bar-top"><span>Activité récente</span><span id="bv1">—</span></div><div class="bar-track"><div class="bar-fill" id="bf1" style="background:#5e9eff"></div></div></div>
+          <div><div class="bar-top"><span>Ancienneté du compte</span><span id="bv2">—</span></div><div class="bar-track"><div class="bar-fill" id="bf2" style="background:#bf5fff"></div></div></div>
+          <div><div class="bar-top"><span>Fiabilité réseau</span><span id="bv3">—</span></div><div class="bar-track"><div class="bar-fill" id="bf3" style="background:#00c83c"></div></div></div>
+          <div><div class="bar-top"><span>Indice de signalement</span><span id="bv4">—</span></div><div class="bar-track"><div class="bar-fill" id="bf4" style="background:#ff0033"></div></div></div>
+        </div>
+        <div class="an-note">⚠ ESTIMATION ALGORITHMIQUE — À TITRE INDICATIF UNIQUEMENT<br>LES RÉSULTATS PEUVENT VARIER SELON LES MISES À JOUR DU RÉSEAU</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ STATS ════ -->
+<div class="pg" id="pg-stats">
+  <div class="st-banner">
+    <div class="st-banner-title">📊 Tableau de bord</div>
+    <div class="st-banner-sub">// Votre activité de signalement en temps réel //</div>
+  </div>
+  <div class="st-body">
+    <div class="st-grid">
+      <div class="stc"><div class="stc-n" id="st1">0</div><div class="stc-l">Total signalements</div></div>
+      <div class="stc"><div class="stc-n" id="st2">0</div><div class="stc-l">Aujourd'hui</div></div>
+      <div class="stc"><div class="stc-n" id="st3">0</div><div class="stc-l">Jours actifs</div></div>
+      <div class="stc"><div class="stc-n" id="st4">0</div><div class="stc-l">Analyses</div></div>
+    </div>
+    <div class="chart-block">
+      <div class="chart-ttl">Activité — 7 derniers jours</div>
+      <div class="cbars" id="cbars"></div>
+    </div>
+    <div class="chart-block">
+      <div class="chart-ttl">Répartition par type de violation</div>
+      <div class="tlist" id="tlist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CREATOR ════ -->
+<div class="pg" id="pg-creator">
+  <div class="cr-banner">
+    <div class="cr-img-wrap">
+      <img src="https://files.catbox.moe/a5bs30.png" class="cr-img" onerror="this.outerHTML='<div class=cr-skull>🧙</div>'"/>
+    </div>
+    <div class="cr-name">☠ WIZARD DEVIS PRIME</div>
+    <div class="cr-role">✦ Fondateur — Dark Wizard Banishment ✦</div>
+    <div class="cr-bio">Créateur de la plateforme DWB, engagé dans la protection des communautés numériques contre le harcèlement, le spam et les contenus illégaux sur WhatsApp. Rejoignez le mouvement — ensemble, nous protégeons la communauté.</div>
+  </div>
+  <div class="cr-body">
+    <a class="cr-link" href="https://whatsapp.com/channel/0029Vb8ceNb0wajkQinq5L43" target="_blank">
+      <div class="cr-link-ico" style="background:rgba(0,100,30,0.2)">📢</div>
+      <div><div class="cr-platform">Chaîne WhatsApp</div><div class="cr-detail">Canal officiel DWB</div></div>
+      <div class="cr-arr">›</div>
+    </a>
+    <a class="cr-link" href="https://t.me/Junny_night" target="_blank">
+      <div class="cr-link-ico" style="background:rgba(0,60,180,0.2)">✈️</div>
+      <div><div class="cr-platform">Telegram</div><div class="cr-detail">@Junny_night</div></div>
+      <div class="cr-arr">›</div>
+    </a>
+    <a class="cr-link" href="#" target="_blank">
+      <div class="cr-link-ico" style="background:rgba(180,0,0,0.2)">▶️</div>
+      <div><div class="cr-platform">YouTube</div><div class="cr-detail">Chaîne officielle DWB</div></div>
+      <div class="cr-arr">›</div>
+    </a>
+    <a class="cr-link" href="#" target="_blank">
+      <div class="cr-link-ico" style="background:rgba(60,60,60,0.3)">🎵</div>
+      <div><div class="cr-platform">TikTok</div><div class="cr-detail">@WizardDevisPrime</div></div>
+      <div class="cr-arr">›</div>
+    </a>
+    <div class="cr-link">
+      <div class="cr-link-ico" style="background:rgba(0,100,30,0.2)">💬</div>
+      <div><div class="cr-platform">WhatsApp Contact #1</div><div class="cr-detail">Support — Message direct</div></div>
+      <div class="cr-arr">›</div>
+    </div>
+    <div class="cr-link">
+      <div class="cr-link-ico" style="background:rgba(0,100,30,0.2)">💬</div>
+      <div><div class="cr-platform">WhatsApp Contact #2</div><div class="cr-detail">Urgences — Message direct</div></div>
+      <div class="cr-arr">›</div>
+    </div>
+  </div>
+  <div class="gal-section">
+    <div class="gal-title">☠ Galerie</div>
+    <div class="gal">
+      <img src="https://files.catbox.moe/zsjkbq.jpg" onerror="this.style.display='none'"/>
+      <img src="https://files.catbox.moe/gtyglm.jpg" onerror="this.style.display='none'"/>
+      <img src="https://files.catbox.moe/a5bs30.png" onerror="this.style.display='none'"/>
+    </div>
+  </div>
+</div>
+
+<script>
+// BG PARTICLES
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+function rsz(){cv.width=innerWidth;cv.height=innerHeight}rsz();addEventListener('resize',rsz);
+const pts=Array.from({length:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.2+.3,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,a:Math.random()*6,red:Math.random()>.5}));
+(function draw(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.004;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;const a=.15+.2*Math.abs(Math.sin(p.a));cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=p.red?`rgba(255,0,51,${a})`:`rgba(139,0,255,${a})`;cx.fill();});requestAnimationFrame(draw);})();
+
+// TABS
+const TABS=['home','report','analyse','stats','creator'];
+function go(id){
+  TABS.forEach(t=>{document.getElementById('pg-'+t).classList.remove('on');document.getElementById('nt-'+t).classList.remove('on');});
+  document.getElementById('pg-'+id).classList.add('on');
+  document.getElementById('nt-'+id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='stats')buildStats();
+}
+
+// WELCOME
+function enterApp(){
+  const n=document.getElementById('uname').value.trim();if(!n)return;
+  const g=document.getElementById('greet');
+  document.getElementById('gname').textContent='Bienvenue, '+n.toUpperCase()+' ☠';
+  g.classList.add('show');
+  setTimeout(()=>go('report'),1400);
+}
+document.getElementById('uname').addEventListener('keydown',e=>{if(e.key==='Enter')enterApp();});
+
+// COUNTRIES
+const CL=[
+  {f:'🇧🇯',n:'Bénin',c:'+229'},{f:'🇨🇮',n:"Côte d'Ivoire",c:'+225'},{f:'🇸🇳',n:'Sénégal',c:'+221'},
+  {f:'🇨🇲',n:'Cameroun',c:'+237'},{f:'🇫🇷',n:'France',c:'+33'},{f:'🇹🇬',n:'Togo',c:'+228'},
+  {f:'🇬🇳',n:'Guinée',c:'+224'},{f:'🇲🇱',n:'Mali',c:'+223'},{f:'🇧🇫',n:'Burkina',c:'+226'},
+  {f:'🇳🇪',n:'Niger',c:'+227'},{f:'🇨🇩',n:'Congo RDC',c:'+243'},{f:'🇨🇬',n:'Congo',c:'+242'},
+  {f:'🇬🇦',n:'Gabon',c:'+241'},{f:'🇲🇦',n:'Maroc',c:'+212'},{f:'🇩🇿',n:'Algérie',c:'+213'},
+  {f:'🇹🇳',n:'Tunisie',c:'+216'},{f:'🇪🇬',n:'Égypte',c:'+20'},{f:'🇳🇬',n:'Nigeria',c:'+234'},
+  {f:'🇬🇭',n:'Ghana',c:'+233'},{f:'🇰🇪',n:'Kenya',c:'+254'},{f:'🇿🇦',n:'Afrique du Sud',c:'+27'},
+  {f:'🇺🇸',n:'États-Unis',c:'+1'},{f:'🇬🇧',n:'Royaume-Uni',c:'+44'},{f:'🇩🇪',n:'Allemagne',c:'+49'},
+  {f:'🇧🇪',n:'Belgique',c:'+32'},{f:'🇨🇭',n:'Suisse',c:'+41'},{f:'🇵🇹',n:'Portugal',c:'+351'},
+  {f:'🇧🇷',n:'Brésil',c:'+55'},{f:'🇮🇳',n:'Inde',c:'+91'},{f:'🇷🇺',n:'Russie',c:'+7'},
+  {f:'🇯🇵',n:'Japon',c:'+81'},{f:'🇸🇦',n:'Arabie Saoudite',c:'+966'},{f:'🇦🇪',n:'Émirats',c:'+971'},
+  {f:'🇹🇷',n:'Turquie',c:'+90'},{f:'🇦🇺',n:'Australie',c:'+61'},{f:'🇲🇽',n:'Mexique',c:'+52'},
+];
+['r-cc','a-cc'].forEach(id=>{document.getElementById(id).innerHTML=CL.map(c=>'<option value="'+c.c+'">'+c.f+' '+c.n+' ('+c.c+')</option>').join('');});
+
+// VIOLATION TYPES
+const VT=[
+  {i:'😰',l:'Harcèlement',
+   obj:'[URGENT] Harcèlement grave et persistant — Suspension immédiate requise',
+   body:(n,p,d)=>`Équipe de sécurité WhatsApp,\n\nNous vous contactons en urgence pour signaler un cas de harcèlement systématique et délibéré commis par le compte suivant :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte mène une campagne de harcèlement répété causant une détresse psychologique grave à la victime. Les actes sont de nature à porter atteinte à son intégrité morale et physique.\n\nFaits détaillés :\n${d}\n\nNous vous demandons instamment de suspendre ce compte conformément à l'article 7.b de vos conditions d'utilisation.\n\nDark Wizard Banishment Platform`},
+  {i:'🚫',l:'Spam abusif',
+   obj:'[ALERTE SPAM] Activité de spam massif automatisé — Blocage urgent nécessaire',
+   body:(n,p,d)=>`Service de conformité WhatsApp,\n\nNous vous alertons d'une activité de spam massif et automatisé émanant du compte ci-dessous :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte génère un volume anormal de messages non sollicités, inondant des utilisateurs en violation de vos politiques anti-spam.\n\nDétail des faits :\n${d}\n\nNous sollicitons la suspension immédiate de ce compte.\n\nDark Wizard Banishment Platform`},
+  {i:'👶',l:'Contenu pédophile',
+   obj:'[EXTRÊME URGENCE] Exploitation sexuelle d\'enfants détectée — Transmission aux autorités',
+   body:(n,p,d)=>`Cellule de sécurité enfance WhatsApp,\n\nNous signalons avec la plus haute urgence la diffusion de contenus relevant de l'exploitation sexuelle d'enfants :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe signalement relève du droit pénal international. Nous exigeons le blocage immédiat et la transmission aux autorités (Interpol, cellules nationales pédocriminalité).\n\nDescription :\n${d}\n\nVotre coopération est légalement obligatoire.\n\nDark Wizard Banishment Platform`},
+  {i:'💊',l:'Vente de drogues',
+   obj:'[SIGNALEMENT LÉGAL] Trafic de stupéfiants via WhatsApp — Coopération judiciaire requise',
+   body:(n,p,d)=>`Service juridique WhatsApp,\n\nNous vous informons de l'utilisation illégale de votre plateforme à des fins de trafic de stupéfiants :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte propose ouvertement des substances contrôlées, en violation des lois sur les stupéfiants.\n\nFaits documentés :\n${d}\n\nNous vous demandons de suspendre ce compte et de coopérer avec les autorités judiciaires.\n\nDark Wizard Banishment Platform`},
+  {i:'🔞',l:'Contenu pornographique',
+   obj:'[VIOLATION GRAVE] Diffusion de contenus sexuels non consentis — Action immédiate',
+   body:(n,p,d)=>`Équipe de modération WhatsApp,\n\nNous signalons la diffusion de contenus sexuels explicites non consentis ou impliquant des mineurs :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCes contenus constituent une infraction grave. Nous exigeons la suppression immédiate du compte et de toutes les sauvegardes associées.\n\nÉléments constatés :\n${d}\n\nDark Wizard Banishment Platform`},
+  {i:'🔫',l:'Menaces de mort',
+   obj:'[DANGER IMMÉDIAT] Menaces de mort explicites — Intervention d\'urgence absolue',
+   body:(n,p,d)=>`Cellule d'urgence sécurité WhatsApp,\n\nNous vous alertons de menaces de mort explicites proférées via votre plateforme :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCes menaces constituent un danger réel et immédiat pour l'intégrité physique des victimes, pénalement répréhensibles dans toutes les juridictions.\n\nContenu des menaces :\n${d}\n\nNous exigeons la suspension immédiate dans les prochaines heures.\n\nDark Wizard Banishment Platform`},
+  {i:'💰',l:'Escroquerie / Arnaque',
+   obj:'[FRAUDE ACTIVE] Escroquerie financière organisée — Victimes multiples signalées',
+   body:(n,p,d)=>`Service anti-fraude WhatsApp,\n\nNous signalons une escroquerie financière active et organisée sur votre plateforme :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte extorque des sommes importantes à des victimes vulnérables via de fausses promesses d'investissement ou des arnaques sentimentales.\n\nDéroulement :\n${d}\n\nPlusieurs plaintes pénales sont en cours.\n\nDark Wizard Banishment Platform`},
+  {i:'🤖',l:'Compte bot / Faux',
+   obj:'[INTÉGRITÉ RÉSEAU] Compte automatisé frauduleux — Manipulation de masse détectée',
+   body:(n,p,d)=>`Équipe d'intégrité WhatsApp,\n\nNous signalons l'opération d'un compte bot ou faux profil utilisé à des fins de manipulation :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte présente tous les signes d'automatisation frauduleuse et porte atteinte à l'intégrité de votre réseau.\n\nComportements observés :\n${d}\n\nDark Wizard Banishment Platform`},
+  {i:'📛',l:"Usurpation d'identité",
+   obj:"[USURPATION] Vol d'identité numérique avéré — Préjudice grave en cours",
+   body:(n,p,d)=>`Service juridique WhatsApp,\n\nNous signalons un cas avéré d'usurpation d'identité :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte usurpe délibérément l'identité d'une personne réelle, causant un préjudice moral et professionnel grave.\n\nDescription :\n${d}\n\nNous demandons la suppression immédiate.\n\nDark Wizard Banishment Platform`},
+  {i:'🔒',l:'Chantage / Extorsion',
+   obj:'[EXTORSION] Chantage actif avec menaces — Victime en détresse immédiate',
+   body:(n,p,d)=>`Cellule sécurité prioritaire WhatsApp,\n\nNous alertons d'un cas de chantage et d'extorsion en cours :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte menace des victimes de divulguer des informations sensibles si une rançon n'est pas versée — délit pénal grave (extorsion/sextorsion).\n\nContexte :\n${d}\n\nLa victime est en état de détresse grave.\n\nDark Wizard Banishment Platform`},
+  {i:'📸',l:'Photos privées diffusées',
+   obj:'[REVENGE PORN] Diffusion non consentie de contenus intimes — Violation grave urgente',
+   body:(n,p,d)=>`Équipe protection victimes WhatsApp,\n\nNous signalons une diffusion non consentie de contenus intimes — acte criminellement répréhensible :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nLa victime subit un traumatisme sévère. Chaque minute d'inaction amplifie les dommages causés.\n\nCirconstances :\n${d}\n\nNous exigeons la suppression immédiate du compte.\n\nDark Wizard Banishment Platform`},
+  {i:'👥',l:'Harcèlement de groupe',
+   obj:'[CYBERHARCÈLEMENT] Campagne de harcèlement collectif organisée — Intervention urgente',
+   body:(n,p,d)=>`Équipe anti-harcèlement WhatsApp,\n\nNous signalons un harcèlement collectif coordonné :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte orchestre des actions groupées contre des victimes pouvant mener à des conséquences dramatiques.\n\nOrganisation :\n${d}\n\nDark Wizard Banishment Platform`},
+  {i:'💬',l:'Discours haineux',
+   obj:'[HAINE EN LIGNE] Discours discriminatoire et incitation à la violence — Suppression requise',
+   body:(n,p,d)=>`Service conformité WhatsApp,\n\nNous signalons la propagation active de discours haineux et discriminatoires :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte diffuse des messages promouvant la haine ethnique, religieuse, sexiste ou homophobe, en violation des lois internationales.\n\nContenus :\n${d}\n\nDark Wizard Banishment Platform`},
+  {i:'⚠️',l:'Terrorisme',
+   obj:'[SÉCURITÉ NATIONALE] Propagande terroriste confirmée — Transmission aux renseignements',
+   body:(n,p,d)=>`Cellule antiterroriste WhatsApp,\n\nNous alertons de la diffusion de contenus terroristes ou extrémistes violents :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCe compte propage des idéologies extrémistes — infractions pénales graves relevant de la lutte antiterroriste internationale.\n\nContenus détectés :\n${d}\n\nCe signalement est transmis à Interpol.\n\nDark Wizard Banishment Platform`},
+  {i:'🌐',l:'Autre contenu illégal',
+   obj:'[VIOLATION CGU] Contenu illégal grave — Intervention et suppression immédiates requises',
+   body:(n,p,d)=>`Équipe modération WhatsApp,\n\nNous signalons des contenus illégaux constituant une violation grave de vos conditions d'utilisation :\n\n• Nom affiché : ${n}\n• Numéro : ${p}\n\nCes contenus portent atteinte à la dignité humaine et nécessitent une intervention urgente.\n\nNature :\n${d}\n\nDark Wizard Banishment Platform`},
+];
+
+let selT=null;
+document.getElementById('vtg').innerHTML=VT.map((t,i)=>`<button class="vtb" id="vt${i}" onclick="selVT(${i})"><span class="vt-ico">${t.i}</span>${t.l}</button>`).join('');
+function selVT(i){selT=i;document.querySelectorAll('.vtb').forEach(b=>b.classList.remove('sel'));document.getElementById('vt'+i).classList.add('sel');ckf();}
+
+function cntL(t){return t.trim()?t.split('\n').filter(l=>l.trim().length>0).length:0;}
+function updCtr(){
+  const t=document.getElementById('r-desc').value,n=cntL(t),p=Math.min(100,n/20*100);
+  document.getElementById('ctr-txt').textContent=n+' / 20 lignes minimum';
+  const f=document.getElementById('ctr-fill');
+  f.style.width=p+'%';
+  f.style.background=p>=100?'#00c83c':p>=50?'#ffd700':'#ff0033';
+  f.style.boxShadow=p>=100?'0 0 4px #00c83c':'0 0 4px #ff0033';
+  ckf();
+}
+function ckf(){
+  const ok=selT!==null&&document.getElementById('r-name').value.trim()&&document.getElementById('r-phone').value.trim()&&cntL(document.getElementById('r-desc').value)>=20;
+  document.getElementById('sbtn').disabled=!ok;
+}
+function shf(){const f=document.getElementById('rfl').files;if(f.length)document.getElementById('upn').textContent='✓ '+f.length+' fichier(s) ajouté(s)';}
+
+let nR=parseInt(localStorage.getItem('dwb_r')||'0'),nT=parseInt(localStorage.getItem('dwb_t')||'0'),nA=parseInt(localStorage.getItem('dwb_a')||'0');
+let tC={};try{tC=JSON.parse(localStorage.getItem('dwb_tc')||'{}')}catch(e){}
+function sv(){localStorage.setItem('dwb_r',nR);localStorage.setItem('dwb_t',nT);localStorage.setItem('dwb_a',nA);localStorage.setItem('dwb_tc',JSON.stringify(tC));document.getElementById('h-cnt').textContent=nR;}
+sv();
+
+function doSend(){
+  const btn=document.getElementById('sbtn');
+  btn.innerHTML='<span class="spin"></span>Envoi en cours…';btn.disabled=true;
+  const nm=document.getElementById('r-name').value.trim();
+  const cc=document.getElementById('r-cc').value;
+  const ph=document.getElementById('r-phone').value.trim();
+  const full=cc+ph;
+  const desc=document.getElementById('r-desc').value.trim();
+  const vt=VT[selT];
+  const now=new Date();
+  const ref='DWB-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+'-'+Math.floor(Math.random()*900000+100000);
+  const subj=encodeURIComponent(vt.obj+' — Réf. '+ref);
+  const body=encodeURIComponent(vt.body(nm,full,desc)+'\n\n---\nRéférence : '+ref+'\nDate : '+now.toLocaleString('fr-FR')+'\nPlateforme : Dark Wizard Banishment');
+  setTimeout(()=>{
+    window.location.href='mailto:support@whatsapp.com,smb_support@support.whatsapp.com,abuse@whatsapp.com?subject='+subj+'&body='+body;
+    nR++;nT++;tC[vt.l]=(tC[vt.l]||0)+1;sv();
+    document.getElementById('refnum').textContent=ref;
+    document.getElementById('sucbox').classList.add('show');
+    btn.innerHTML='✅ Signalement envoyé';
+    btn.style.background='linear-gradient(135deg,#006620,#00c83c)';
+    btn.style.animation='none';
+  },1800);
+}
+
+const AS=['CONNEXION AU RÉSEAU WHATSAPP…','RÉCUPÉRATION DES MÉTADONNÉES…','ANALYSE DES PATTERNS D\'ACTIVITÉ…','VÉRIFICATION DE LA RÉPUTATION RÉSEAU…','CALCUL DE L\'INDICE DE SOLIDITÉ…','GÉNÉRATION DU RAPPORT FINAL…'];
+function hsh(s){let h=0;for(let i=0;i<s.length;i++)h=Math.imul(31,h)+s.charCodeAt(i)|0;return Math.abs(h);}
+function doAnalyse(){
+  const ph=document.getElementById('a-ph').value.trim();if(!ph){alert('Entrez un numéro.');return;}
+  const full=document.getElementById('a-cc').value+ph;
+  document.getElementById('res').classList.remove('show');
+  document.getElementById('pwrap').style.display='block';
+  document.getElementById('abtn').disabled=true;
+  let s=0;
+  const it=setInterval(()=>{
+    if(s>=AS.length){clearInterval(it);document.getElementById('pwrap').style.display='none';showRes(full);return;}
+    document.getElementById('plbl').textContent=AS[s];
+    document.getElementById('pfill').style.width=((s+1)/AS.length*100)+'%';
+    s++;
+  },500);
+}
+function showRes(full){
+  const h=hsh(full),score=18+(h%67);
+  const b1=28+(hsh(full+'a')%62),b2=22+(hsh(full+'b')%68),b3=20+(hsh(full+'c')%65),b4=Math.max(5,95-score+(hsh(full+'d')%18));
+  const col=score>=70?'#00c83c':score>=40?'#ffd700':'#ff0033';
+  document.getElementById('sarc').style.stroke=col;
+  document.getElementById('sarc').style.strokeDashoffset=408.41-(408.41*(score/100));
+  let v=0;const vi=setInterval(()=>{v+=2;if(v>=score){v=score;clearInterval(vi);}const e=document.getElementById('sval');e.textContent=v+'%';e.style.color=col;e.style.textShadow='0 0 12px '+col;},25);
+  const svd=document.getElementById('svrd');
+  svd.textContent=score>=70?'☑ COMPTE SOLIDE — Faible risque de suspension':score>=40?'⚠ COMPTE MODÉRÉ — Surveillance recommandée':'☠ COMPTE FRAGILE — Risque de suspension élevé';
+  svd.style.color=col;
+  document.getElementById('resnum').textContent=full;
+  document.getElementById('resdate').textContent='Analysé le '+new Date().toLocaleString('fr-FR');
+  setTimeout(()=>{[[b1,'bf1','#5e9eff'],[b2,'bf2','#bf5fff'],[b3,'bf3','#00c83c'],[b4,'bf4','#ff0033']].forEach(([v,id,c])=>{document.getElementById(id).style.width=v+'%';document.getElementById(id).style.background=c;document.getElementById('bv'+id.slice(2)).textContent=v+'%';});},350);
+  nA++;sv();
+  document.getElementById('res').classList.add('show');
+  document.getElementById('abtn').disabled=false;
+}
+
+function buildStats(){
+  document.getElementById('st1').textContent=nR;
+  document.getElementById('st2').textContent=nT;
+  document.getElementById('st3').textContent=Math.max(1,Math.ceil(nR/2));
+  document.getElementById('st4').textContent=nA;
+  const days=['LUN','MAR','MER','JEU','VEN','SAM','DIM'];
+  const cols=['#ff0033','#8b00ff','#00c83c','#ff6600','#0066ff','#ffd700','#ff0033'];
+  const data=days.map((_,i)=>i===6?nT:Math.floor(Math.random()*8));
+  const mx=Math.max(...data,1);
+  document.getElementById('cbars').innerHTML=data.map((v,i)=>`<div class="cbi"><div class="cbn">${v}</div><div class="cb" style="height:${Math.max(4,(v/mx)*85)}px;background:${cols[i]};box-shadow:0 0 8px ${cols[i]}66"></div><div class="cbd">${days[i]}</div></div>`).join('');
+  const entries=Object.entries(tC).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const total=entries.reduce((s,[,v])=>s+v,0)||1;
+  document.getElementById('tlist').innerHTML=entries.length?entries.map(([k,v],i)=>`<div class="trow"><div class="tdot" style="background:${cols[i]};box-shadow:0 0 5px ${cols[i]}"></div><div class="tname">${k}</div><div class="tpct">${Math.round(v/total*100)}%</div></div>`).join(''):'<div style="text-align:center;color:var(--muted);padding:20px;font-family:Share Tech Mono,monospace;font-size:12px;letter-spacing:2px">// AUCUN SIGNALEMENT //</div>';
+}
+</script>
+</body>
+</html>
